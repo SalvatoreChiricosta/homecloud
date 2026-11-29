@@ -1,0 +1,8 @@
+# Fine riga LF per tutti i file di testo (il server e i container sono Linux)
+* text=auto eol=lf
+# Script PowerShell con fine riga Windows
+*.ps1 text eol=crlf
+# File binari: nessuna conversione
+*.png binary
+*.jpg binary
+*.zip binary
