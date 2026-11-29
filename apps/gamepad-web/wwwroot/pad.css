@@ -21,20 +21,39 @@ html, body {
   overscroll-behavior: none;
 }
 
-/* Layout orizzontale: levetta | centro | tasti, con i dorsali in alto */
+button {
+  font: inherit;
+}
+
+/* Layout orizzontale: dorsali in alto, poi zona sinistra | centro | zona destra */
 #pad {
   display: grid;
-  grid-template-columns: 2fr 1fr 2fr;
-  grid-template-rows: 22% 1fr;
+  grid-template-columns: 38fr 24fr 38fr;
+  grid-template-rows: 20% 1fr;
   height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   border-top: 6px solid var(--player);
 }
 
+.zone {
+  position: relative;
+}
+
+.zone.shoulders { grid-column: 1 / 4; display: flex; justify-content: space-between; gap: 2%; padding: 2% 3% 0; }
+.zone.left      { grid-column: 1; grid-row: 2; }
+.zone.center    { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; text-align: center; }
+.zone.right     { grid-column: 3; grid-row: 2; }
+.zone.full      { display: none; }
+
+/* Ogni comando delle zone laterali è posizionato dal suo centro (x, y in % della zona) */
+.zone.left > .ctl, .zone.right > .ctl, .zone.full > .ctl {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
 .btn {
   border: none;
   color: #fff;
-  font: inherit;
   font-weight: 700;
   background: #333;
   touch-action: none;
@@ -45,15 +64,19 @@ html, body {
   transform: scale(0.94);
 }
 
-/* Dorsali L, Z, R */
-.shoulders {
-  grid-column: 1 / 4;
-  display: flex;
-  justify-content: space-between;
-  gap: 2%;
-  padding: 2% 3% 0;
+.zone.left > .btn.pressed, .zone.right > .btn.pressed, .zone.full > .btn.pressed {
+  transform: translate(-50%, -50%) scale(0.94);
 }
 
+.btn.locked {
+  outline: 3px dashed #fff;
+  outline-offset: 3px;
+}
+
+.round { aspect-ratio: 1; border-radius: 50%; font-size: 1.3rem; }
+.pill  { border-radius: 999px; padding: 0.6rem 0; }
+
+/* Dorsali */
 .shoulder {
   flex: 1;
   max-width: 32%;
@@ -61,32 +84,24 @@ html, body {
   font-size: 1.4rem;
 }
 
-.shoulder.z {
-  max-width: 18%;
-  background: #5e35b1;
-}
+/* Colori */
+.c-green  { background: #2e7d32; }
+.c-red    { background: #c62828; }
+.c-gray   { background: #757575; }
+.c-purple { background: #5e35b1; }
+.c-blue   { background: #1565c0; }
+.c-dark   { background: #2a2a2a; }
 
 /* Levetta */
-.stick-zone {
-  grid-column: 1;
-  grid-row: 2;
-  position: relative;
-  touch-action: none;
-}
-
-.stick-base {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(42vh, 34vw);
+.stick {
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #222;
   border: 3px solid #3a3a3a;
+  touch-action: none;
 }
 
-.stick-knob {
+.stick .knob {
   position: absolute;
   left: 29%;
   top: 29%;
@@ -95,85 +110,199 @@ html, body {
   border-radius: 50%;
   background: #777;
   box-shadow: 0 0 0 3px var(--player);
+  pointer-events: none;
 }
 
-/* Centro: giocatore, stato, Start */
-.center {
-  grid-column: 2;
-  grid-row: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.8rem;
-  text-align: center;
+.stick.c-stick .knob { background: #f9a825; box-shadow: none; }
+
+/* Croce direzionale: 4 tasti in una griglia 3×3 */
+.dpad {
+  aspect-ratio: 1;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  gap: 3px;
 }
 
+.dpad .btn { border-radius: 6px; font-size: 0.9rem; background: #3a3a3a; }
+.dpad .up    { grid-area: 1 / 2; }
+.dpad .left  { grid-area: 2 / 1; }
+.dpad .right { grid-area: 2 / 3; }
+.dpad .down  { grid-area: 3 / 2; }
+
+/* Centro */
 .player {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
   color: var(--player);
 }
 
 .status {
   min-height: 1.2em;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #aaa;
 }
 
-.start {
-  width: 70%;
-  padding: 0.7rem 0;
-  border-radius: 999px;
-  font-size: 0.9rem;
+.center-buttons {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  justify-content: center;
 }
 
-.small {
-  padding: 0.25rem 0.5rem;
+.center-buttons .btn {
+  flex: 1;
+  max-width: 45%;
+  font-size: 0.85rem;
+}
+
+.locks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  justify-content: center;
+  min-height: 1.6rem;
+}
+
+.lock-chip {
+  border: 1px solid #fff;
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  background: #333;
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.tools {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.tool {
+  width: 2.4rem;
+  height: 2.4rem;
   border: 1px solid #444;
-  border-radius: 8px;
+  border-radius: 10px;
   background: none;
   color: #aaa;
-  font-size: 0.75rem;
+  font-size: 1.1rem;
 }
 
-/* Tasti frontali in stile GameCube: A grande al centro, B in basso a sinistra, X a destra, Y in alto */
-.face {
-  grid-column: 3;
+/* Pannello impostazioni */
+.settings {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.8);
+  touch-action: auto;
+}
+
+.settings[hidden] { display: none; }
+
+.settings-box {
+  width: min(92vw, 640px);
+  max-height: 92dvh;
+  overflow: auto;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  background: #1d1d1d;
+}
+
+.settings h2 { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.settings h3 { margin: 1rem 0 0.3rem; font-size: 0.95rem; }
+.hint { margin: 0 0 0.6rem; font-size: 0.75rem; color: #aaa; }
+
+.layout-choice, .lock-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.choice {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #555;
+  border-radius: 10px;
+  background: #2a2a2a;
+  color: #eee;
+}
+
+.choice.selected {
+  border-color: var(--player);
+  background: #3a3a3a;
+  font-weight: 700;
+}
+
+.close {
+  display: block;
+  margin: 1rem 0 0 auto;
+  padding: 0.5rem 1.4rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--player);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Pulsante lucchetto accanto a un tasto: blocca/sblocca il tasto fisso */
+.lock-btn {
+  border: 2px solid #555;
+  background: #1b1b1b;
+  color: #888;
+  font-size: 1rem;
+  touch-action: none;
+}
+
+.lock-btn.active {
+  border-color: #fff;
+  background: #444;
+  color: #fff;
+}
+
+/* Telefono in verticale con un layout che lo prevede (Wiimote) */
+body.portrait #pad {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+
+body.portrait .zone.shoulders,
+body.portrait .zone.left,
+body.portrait .zone.right { display: none; }
+
+body.portrait .zone.center {
+  grid-column: 1;
+  grid-row: 1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  padding: 0.5rem;
+}
+
+body.portrait .center-buttons { display: none; }
+
+body.portrait .zone.full {
+  display: block;
+  grid-column: 1;
   grid-row: 2;
-  position: relative;
 }
 
-.face .btn {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  font-size: 1.3rem;
-}
-
-.face-a { width: 36%; left: 30%; top: 28%; background: #2e7d32; font-size: 2rem; }
-.face-b { width: 21%; left: 6%;  top: 62%; background: #c62828; }
-.face-x { width: 21%; left: 72%; top: 20%; background: #757575; border-radius: 40%; }
-.face-y { width: 21%; left: 36%; top: 0;   background: #757575; border-radius: 40%; }
-
-/* In verticale chiediamo di ruotare il telefono */
+/* Layout solo orizzontale: in verticale chiediamo di ruotare il telefono */
 #rotate {
   display: none;
 }
 
-@media (orientation: portrait) {
-  #rotate {
-    display: flex;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    align-items: center;
-    justify-content: center;
-    padding: 2rem;
-    background: #111;
-    font-size: 1.4rem;
-    text-align: center;
-  }
+body.ask-rotate #rotate {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: #111;
+  font-size: 1.4rem;
+  text-align: center;
 }
 
 /* Pannello di diagnostica (?debug=1) */
