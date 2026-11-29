@@ -1,0 +1,32 @@
+# Reverse proxy HTTPS della piattaforma.
+# Certificato wildcard *.{$HOMECLOUD_DOMAIN} da Let's Encrypt con verifica DNS (DuckDNS):
+# nessuna porta del router da aprire, il nome punta all'IP del server nella rete di casa.
+
+{
+	email {$ACME_EMAIL}
+}
+
+*.{$HOMECLOUD_DOMAIN} {
+	tls {
+		dns duckdns {file./run/secrets/duckdns_token}
+	}
+
+	# Header di sicurezza comuni a tutti i servizi
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Gamepad web (telefoni come controller)
+	@gioca host gioca.{$HOMECLOUD_DOMAIN}
+	handle @gioca {
+		reverse_proxy 127.0.0.1:{$GAMEPAD_PORT:8080}
+	}
+
+	# Qualsiasi altro sottodominio: non esiste
+	handle {
+		respond "Servizio non trovato" 404
+	}
+}
