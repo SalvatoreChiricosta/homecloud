@@ -2,10 +2,6 @@
 # Certificato wildcard *.{$HOMECLOUD_DOMAIN} da Let's Encrypt con verifica DNS (DuckDNS):
 # nessuna porta del router da aprire, il nome punta all'IP del server nella rete di casa.
 
-{
-	email {$ACME_EMAIL}
-}
-
 *.{$HOMECLOUD_DOMAIN} {
 	tls {
 		dns duckdns {file./run/secrets/duckdns_token}

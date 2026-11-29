@@ -11,7 +11,6 @@ services:
     network_mode: host
     environment:
       HOMECLOUD_DOMAIN: ${HOMECLOUD_DOMAIN:?imposta HOMECLOUD_DOMAIN in .env}
-      ACME_EMAIL: ${ACME_EMAIL:-}
       GAMEPAD_PORT: ${GAMEPAD_PORT:-8080}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
