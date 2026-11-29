@@ -1,0 +1,25 @@
+# Gamepad web: i telefoni diventano controller (pagina web + server DSU per gli emulatori).
+name: gamepad-web
+
+services:
+  gamepad-web:
+    build: ../../apps/gamepad-web
+    image: homecloud/gamepad-web:local
+    container_name: gamepad-web
+    restart: unless-stopped
+    # Rete dell'host: i telefoni raggiungono la pagina sulla LAN e Dolphin (nei container di Wolf)
+    # raggiunge il server DSU. Le porte sono filtrate da ufw (TCP web aperta solo alla LAN).
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Europe/Rome}
+      Urls: http://0.0.0.0:${GAMEPAD_PORT:-8080}
+      Dsu__Port: ${GAMEPAD_DSU_PORT:-26760}
+      Session__JoinCode: ${GAMEPAD_JOIN_CODE:-}
+    # Hardening: filesystem in sola lettura, nessuna capability, niente escalation di privilegi
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
